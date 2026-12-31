@@ -1,5 +1,5 @@
 [project]
-name = "vitals"
+name = "api-vitals"
 version = "0.1.0"
 description = "The lab's two health routes, /health/live and /health/ready (MicroProfile Health 4.0.1), vendored into each app"
 requires-python = ">=3.10"

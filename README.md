@@ -1,6 +1,6 @@
-# vitals
+# api-vitals
 
-The lab's two health routes, the same in every app:
+The lab's two health routes, the same in every app. The Python package is `vitals`.
 
 - `GET /health/live`: the process is up. Never touches the database.
 - `GET /health/ready`: the app can do its work (the database, and anything else it cannot run without).
@@ -15,13 +15,14 @@ Replies carry only each check's name and status: no `data`, versions, hostnames 
 
 ## Use it in an app
 
-Copy it in byte-for-byte, the way snapgate is vendored. Never edit the copy; change it here and copy again.
+Copy `src/vitals` in byte-for-byte, the way snapgate is vendored. Never edit the copy; change it here and copy again. Each app keeps a `scripts/vendor-vitals.sh` that copies from `W/webdev/api-vitals`.
 
-```bash
-scripts/vendor-vitals.sh            # from W/webdev/vitals into src/vitals
-```
+Where the copy goes:
 
-Add `src/vitals` to the wheel's packages and to ruff's `extend-exclude`. Then:
+- An app nothing else installs (tendra, deadliner, sierra-api): `src/vitals`, a top-level package.
+- A package other lab apps install (grantary, lumenoia, rp-sdk): `<pkg>/_vendor/vitals`. Two installs of a top-level `vitals` in one environment would write the same folder. The files import nothing from each other, so the copy works at any path; import it as `<pkg>._vendor.vitals`.
+
+Add the copy to the wheel's packages (for `src/vitals`) and to ruff's `extend-exclude`. Then:
 
 ```python
 from vitals.routes import Health, database_check
