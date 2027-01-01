@@ -1,0 +1,53 @@
+name: Run pytests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  pytest:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.14"]
+        os: [ubuntu-latest, macos-latest]
+
+    steps:
+    - uses: actions/checkout@v6
+
+    - name: Set up uv and Python ${{ matrix.python-version }}
+      uses: astral-sh/setup-uv@v10.3.0
+      with:
+        python-version: ${{ matrix.python-version }}
+        activate-environment: true
+        enable-cache: true
+        cache-dependency-glob: pyproject.toml
+
+    - name: Install package with test dependencies and every extra
+      run: uv pip install ".[test,full]"
+
+    - name: Run pytest tests
+      run: pytest tests
+
+  pytest-basic:
+    name: pytest with only the basic install
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v6
+
+    - name: Set up uv and Python
+      uses: astral-sh/setup-uv@v10.3.0
+      with:
+        python-version: "3.14"
+        activate-environment: true
+        enable-cache: true
+        cache-dependency-glob: pyproject.toml
+
+    - name: Install package with test dependencies only
+      run: uv pip install ".[test]"
+
+    - name: Run pytest tests
+      run: pytest tests
